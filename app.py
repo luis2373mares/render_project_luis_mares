@@ -9,16 +9,20 @@ df = pd.read_csv("vehicles_us.csv")
 df['model'] = df['model'].astype(str).str.strip()  # Asegurarse de que no haya espacios en blanco
 df = df.sort_values(by='model')
 
-# Ordenar la columna 'model_year' y cambiar el tipo de dato a int
-# Primero, llenamos los NaN con un texto
-df['model_year'] = df['model_year'].fillna(pd.NA)
-df['model_year'] = pd.to_numeric(df['model_year'], errors='coerce')
+# Convertir la columna 'model_year' a numérico
+df['model_year'] = pd.to_numeric(df['model_year'], errors='coerce')  # Convertir a numérico, NaN para errores
 
-# Llenar nuevamente los NaN con un texto para visualización, si es necesario
-df['model_year'] = df['model_year'].fillna("There is no data at the moment").astype('object')
+# Llenar NaN con un valor que se puede gestionar
+df['model_year'].fillna(-1, inplace=True)  # Usamos -1 como un valor indicativo
+
+# Obtener años únicos y filtrar NaN
+years = df['model_year'].unique()
+years = years[years != -1]  # Filtrar el valor ficticio
+years = years.astype(int)  # Convertir a enteros
+years.sort()  # Ordenar los años
 
 # Encabezado de la aplicación 
-st.header("🚗 EXPLORATORY ANALYSIS OF CAR DATA 🚙")
+st.header("🚗🚙 EXPLORATORY ANALYSIS OF CAR DATA")
 
 # Obtener los modelos únicos
 models = df['model'].unique()  
@@ -36,8 +40,10 @@ if selected_model:
     df_selected_models = df[df['model'].isin(selected_model)]
 
     # Obtener los años únicos para los modelos seleccionados y ordenarlos
-    years = df_selected_models['model_year'].dropna().unique()  # Asegurarse de que no haya NaN
-    years.sort()
+    years = df_selected_models['model_year'].unique()
+    years = years[years != -1]  # Filtrar el valor ficticio
+    years = years.astype(int)  # Convertir a enteros
+    years.sort()  # Ordenar los años
 
     # Crear un contenedor para los checkboxes de años
     selected_year = []
