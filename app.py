@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.express as px
 
 # Leer el dataset 
-df = pd.read_csv("C:/Users/Dell/Downloads/vehicles_us.csv")
+df = pd.read_csv("vehicles_us.csv")
 
 # Encabezado de la aplicación 
 st.header("Análisis exploratorio de datos de automóviles")
