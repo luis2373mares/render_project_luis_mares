@@ -11,20 +11,21 @@ df = df.sort_values(by='model')
 
 # Ordenar la columna 'model_year' y cambiar el tipo de dato a int
 # Primero, llenamos los NaN con un texto
-df['model_year'] = df['model_year'].fillna("There is no data at the moment")
+df['model_year'] = df['model_year'].fillna(pd.NA)
+df['model_year'] = pd.to_numeric(df['model_year'], errors='coerce')
 
-# Luego, intentamos convertir a int, pero primero se asegura que solo se conviertan los valores numéricos
-df['model_year'] = pd.to_numeric(df['model_year'], errors='coerce').fillna("There is no data at the moment").astype('Int64')  # 'Int64' permite nulos en enteros
+# Llenar nuevamente los NaN con un texto para visualización, si es necesario
+df['model_year'] = df['model_year'].fillna("There is no data at the moment").astype('object')
 
 # Encabezado de la aplicación 
-st.header("EXPLORATORY ANALYSIS OF CAR DATA")
+st.header("🚗 EXPLORATORY ANALYSIS OF CAR DATA 🚙")
 
 # Obtener los modelos únicos
 models = df['model'].unique()  
 
 # Crear un contenedor para los checkboxes de modelos
 selected_model = []
-st.write("SELECT THE MODEL YOU ARE INTERESTED IN:")
+st.write("SELECT THE MODEL YOU ARE INTERESTED IN 🚘:")
 for model in models:
     if st.checkbox(model):
         selected_model.append(model)
@@ -52,7 +53,7 @@ if selected_model:
 
         # Si hay datos para los modelos y años seleccionados
         if not df_selected_years.empty:
-            st.write("SHOW RESULTS:")
+            st.write("🔍 SHOW RESULTS: 📊📈")
             
             # Mostrar gráfico de precios (histograma)
             fig_hist = px.histogram(df_selected_years, x='price', title='Price Distribution of Selected Models')
