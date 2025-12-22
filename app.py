@@ -5,60 +5,72 @@ import plotly.express as px
 # Leer el dataset 
 df = pd.read_csv("vehicles_us.csv")
 
+# Ordenar la columna 'model' de A-Z
+df['model'] = df['model'].astype(str).str.strip()  # Asegurarse de que no haya espacios en blanco
+df = df.sort_values(by='model')
+
+# Ordenar la columna 'model_year' y cambiar el tipo de dato a int
+# Primero, llenamos los NaN con un texto
+df['model_year'] = df['model_year'].fillna("There is no data at the moment")
+
+# Luego, intentamos convertir a int, pero primero se asegura que solo se conviertan los valores numéricos
+df['model_year'] = pd.to_numeric(df['model_year'], errors='coerce').fillna("There is no data at the moment").astype('Int64')  # 'Int64' permite nulos en enteros
+
 # Encabezado de la aplicación 
-st.header("Análisis exploratorio de datos de automóviles")
+st.header("EXPLORATORY ANALYSIS OF CAR DATA")
 
 # Obtener los modelos únicos
-modelos = df['model'].unique()  
+models = df['model'].unique()  
 
 # Crear un contenedor para los checkboxes de modelos
-modelo_seleccionado = []
-st.write("Selecciona los modelos de auto:")
-for modelo in modelos:
-    if st.checkbox(modelo):
-        modelo_seleccionado.append(modelo)
+selected_model = []
+st.write("SELECT THE MODEL YOU ARE INTERESTED IN:")
+for model in models:
+    if st.checkbox(model):
+        selected_model.append(model)
 
 # Si se selecciona al menos un modelo, proceder a filtrar
-if modelo_seleccionado:
+if selected_model:
     # Filtrar el DataFrame por los modelos seleccionados
-    df_modelos_seleccionados = df[df['model'].isin(modelo_seleccionado)]
+    df_selected_models = df[df['model'].isin(selected_model)]
 
-    # Obtener los años únicos para los modelos seleccionados
-    años = df_modelos_seleccionados['model_year'].unique()  
-    
+    # Obtener los años únicos para los modelos seleccionados y ordenarlos
+    years = df_selected_models['model_year'].dropna().unique()  # Asegurarse de que no haya NaN
+    years.sort()
+
     # Crear un contenedor para los checkboxes de años
-    año_seleccionado = []
-    st.write("Selecciona el año del modelo:")
-    for año in años:
-        if st.checkbox(str(año)):  # Convertir a string para que se muestre correctamente
-            año_seleccionado.append(año)
+    selected_year = []
+    st.write("SELECT THE DESIRED YEAR:")
+    for year in years:
+        if st.checkbox(str(year)):  # Convertir a string para que se muestre correctamente
+            selected_year.append(year)
 
     # Si se selecciona al menos un año
-    if año_seleccionado:
+    if selected_year:
         # Filtrar el DataFrame por los años seleccionados
-        df_años_seleccionados = df_modelos_seleccionados[df_modelos_seleccionados['model_year'].isin(año_seleccionado)]
+        df_selected_years = df_selected_models[df_selected_models['model_year'].isin(selected_year)]
 
         # Si hay datos para los modelos y años seleccionados
-        if not df_años_seleccionados.empty:
-            st.write("Datos filtrados:")
+        if not df_selected_years.empty:
+            st.write("SHOW RESULTS:")
             
             # Mostrar gráfico de precios (histograma)
-            fig_hist = px.histogram(df_años_seleccionados, x='price', title='Distribución de Precios de los Modelos Seleccionados')
+            fig_hist = px.histogram(df_selected_years, x='price', title='Price Distribution of Selected Models')
             st.plotly_chart(fig_hist, use_container_width=True)
 
             # Mostrar gráfico de dispersión (scatter plot)
-            if 'odometer' in df_años_seleccionados.columns:
-                fig_scatter = px.scatter(df_años_seleccionados, x='odometer', y='price', title='Precio vs Odómetro')
+            if 'odometer' in df_selected_years.columns:
+                fig_scatter = px.scatter(df_selected_years, x='odometer', y='price', title='Price vs Odometer')
                 st.plotly_chart(fig_scatter, use_container_width=True)
             else:
-                st.write("La columna 'odometer' no está disponible en el dataset.")
+                st.write("The 'odometer' column is not available in the dataset.")
 
             # Botón para mostrar detalles de los autos
-            if st.button("Mostrar detalles de los autos"):
-                st.write(df_años_seleccionados[['price', 'model', 'model_year']])  # Muestra columnas relevantes
+            if st.button("Show car details"):
+                st.write(df_selected_years[['price', 'model', 'model_year']])  # Muestra columnas relevantes
         else:
-            st.write("No hay datos disponibles para los modelos y años seleccionados.")
+            st.write("No data available for the selected models and years.")
     else:
-        st.write("No se ha seleccionado ningún año.")
+        st.write("No year has been selected.")
 else:
-    st.write("No se ha seleccionado ningún modelo.")
+    st.write("No model has been selected.")
